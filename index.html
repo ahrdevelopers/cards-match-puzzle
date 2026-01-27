@@ -1,0 +1,131 @@
+<!-- 1767512915036 -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <script src="./patch/_cloner-v3-40.js"></script>
+<script src="./patch/_cloner-monitor-v1-20.js?/gamedistribution=ubg69/cards-match-puzzle/"></script>
+<script src="./patch/gamedistribution/_cloner.js"></script>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Cards Match Puzzle</title>
+<link rel="stylesheet" href="styles.css">
+
+<script>
+var adIsPlayingCMP = false;
+window["GD_OPTIONS"] = {
+    "gameId": "d4ca43bdb49e4011acc7596d2c854f32",
+    "onEvent": function(event) {
+        switch (event.name) {
+            case "SDK_GAME_START":
+				if(isWindowFocused()){
+					unmuteAudioResume();
+				}
+				adIsPlayingCMP = false;
+                break;
+            case "SDK_GAME_PAUSE":
+				muteAudioAds();
+				adIsPlayingCMP = true;
+                break;
+            case "SDK_GDPR_TRACKING":
+                break;
+            case "SDK_GDPR_TARGETING":
+                break;
+            case "SDK_REWARDED_WATCH_COMPLETE":
+				if(isWindowFocused()){
+                	unmuteAudioResume();
+				}
+				adIsPlayingCMP = false;
+                break;
+            case "CONTENT_RESUME_REQUESTED":
+                if(isWindowFocused()){
+                	unmuteAudioResume();
+				}
+				adIsPlayingCMP = false;
+                break;
+            case "ALL_ADS_COMPLETED":
+                if(isWindowFocused()){
+                	unmuteAudioResume();
+				}
+				adIsPlayingCMP = false;
+                break;
+        }
+    },
+};
+(function(d, s, id) {
+    var js, fjs = d.getElementsByTagName(s)[0];
+    if (d.getElementById(id)) return;
+    js = d.createElement(s);
+    js.id = id;
+    js.src = './patch/gamedistribution/main.min.js?https://html5.api.gamedistribution.com/main.min.js';
+    fjs.parentNode.insertBefore(js, fjs);
+}(document, 'script', 'gamedistribution-jssdk'));
+
+// Audio control functions (moved here for simplicity)
+let isSoundOn = true; // Track sound state globally
+
+window.muteAudioAds = function() {
+    if (typeof bgSound !== 'undefined') bgSound.pause();
+    if (typeof comboSounds !== 'undefined') Object.values(comboSounds).forEach(sound => sound.pause());
+    if (typeof comboMultiplierSounds !== 'undefined') Object.values(comboMultiplierSounds).forEach(sound => sound.pause());
+    if (typeof breakSound !== 'undefined') breakSound.pause();
+    if (typeof placeSound !== 'undefined') placeSound.pause();
+    document.getElementById('sound-button')?.setAttribute('data-muted', 'true');
+};
+
+window.unmuteAudioResume = function() {
+    if (isSoundOn && document.getElementById('sound-button')?.getAttribute('data-muted') !== 'true') {
+        if (typeof bgSound !== 'undefined') bgSound.play().catch(() => {});
+        document.getElementById('sound-button')?.setAttribute('data-muted', 'false');
+    }
+};
+
+window.isWindowFocused = function() {
+  return document.hasFocus();
+}
+	
+// Handle page visibility changes
+document.addEventListener('visibilitychange', function() {
+    if (document.visibilityState === 'hidden') {
+        muteAudioAds();
+    } else if (document.visibilityState === 'visible' && !adIsPlayingCMP) {
+        unmuteAudioResume();
+    }
+});
+</script>
+</head>
+<body style= "margin: 0px; padding: 0px; overflow: hidden;">
+<div id="game-container">
+  <div id="header">
+    <div id="info-button">ℹ️</div>
+    <div id="fullscreen-button">⛶</div>
+    <div id="score">Score: 0</div>
+  </div>
+  <div id="grid"></div>
+  <div id="card-deck"></div>
+  <div id="tutorial-hand"></div>
+  <div id="tutorial-hand-hint"></div>
+  <div id="tutorial-box">
+    <div id="tutorial-text" class="tutorial-text">
+      <button id="tutorial-understood">I understood</button>
+      <p id="tutorial-message"></p>
+    </div>
+  </div>
+</div>
+<div id="rules-popup" class="popup">
+  <div class="popup-content">
+    <button id="rules-restart">Restart</button>
+    <p>Match cards in rows or columns to score points!</p>
+    <h3>Consecutive Cards (Different Colors)</h3>
+    <div class="rule-example">
+      <div class="card"><span>2</span><span class="suit black">♠</span><span>2</span></div>
+      <div class="card"><span>3</span><span class="suit red">♦</span><span>3</span></div>
+      <div class="card"><span>4</span><span class="suit black">♣</span><span>4</span></div>
+      <p>= 100 pts</p>
+    </div>
+    <button id="close-popup">Close</button>
+  </div>
+</div>
+<script src="script.js"></script>
+</body>
+</html>
